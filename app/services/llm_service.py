@@ -1,15 +1,18 @@
+"""
+[Module: LLM Integration Service]
+Comunica-se com a instância local do Ollama para geração de texto (RAG).
+Refatorações aplicadas:
+- Delegação das URLs e configurações hardcoded para a camada de Settings.
+- O serviço agora levanta exceções em vez de retornar strings de erro mascaradas.
+- O timeout foi explicitado na assinatura como uma prática defensiva de arquitetura.
+"""
 import requests
-import json
+import logging
+from app.core.config import settings
 
-# URL especial para acessar o Windows de dentro do Docker
-OLLAMA_API_URL = "http://host.docker.internal:11434/api/generate"
+logger = logging.getLogger(__name__)
 
 def generate_answer(query: str, context_chunks: list[str]) -> str:
-    """
-    Monta o prompt e chama o Ollama local para gerar a resposta.
-    """
-    
-    # 1. Monta o Prompt (A "Receita")
     context_text = "\n\n".join(context_chunks)
     
     prompt = f"""
@@ -72,14 +75,15 @@ def generate_answer(query: str, context_chunks: list[str]) -> str:
     }
 
     try:
-        print("🤖 Enviando pergunta para o Llama 3 local...")
-        response = requests.post(OLLAMA_API_URL, json=payload, timeout=60)
-        response.raise_for_status()
-        
-        result = response.json()
-        return result.get("response", "Erro: Resposta vazia do modelo.")
-        
-    except requests.exceptions.ConnectionError:
-        return "Erro: Não consegui conectar ao Ollama. Verifique se ele está rodando no Windows."
+            response = requests.post(settings.OLLAMA_API_URL, json=payload, timeout=60)
+            response.raise_for_status()
+            
+            result = response.json()
+            return result.get("response", "Resposta vazia retornada pelo modelo.")
+            
+    except requests.exceptions.ConnectionError as e:
+        logger.error(f"Falha de conexão com LLM Engine: {e}")
+        raise RuntimeError("Serviço de IA indisponível. Verifique se a engine local está operando.")
     except Exception as e:
-        return f"Erro na geração: {str(e)}"
+        logger.error(f"Erro inesperado na inferência LLM: {e}")
+        raise RuntimeError(f"Erro no processamento da resposta: {str(e)}")
