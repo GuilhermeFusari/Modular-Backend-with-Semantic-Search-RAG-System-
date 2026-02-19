@@ -1,4 +1,4 @@
-# 🤖 RAG Chat Pro
+# 🤖 RAG Chat
 
 A production-ready, modular Retrieval-Augmented Generation (RAG) system designed for secure, scalable, and privacy-focused document intelligence.
 
@@ -103,7 +103,7 @@ ollama pull gemma3:1b
 Create a `.env` file in the project root:
 
 ```env
-PROJECT_NAME="RAG Chat Pro"
+PROJECT_NAME="RAG"
 SECRET_KEY="your_super_secret_random_jwt_key"
 
 DATABASE_URL="postgresql+asyncpg://admin:adminpassword@db:5432/rag_db"
