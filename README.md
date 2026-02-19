@@ -196,22 +196,6 @@ PostgreSQL + pgvector
 
 ---
 
-## 🎯 Why This Project Matters
-
-This is not a tutorial implementation.
-
-It demonstrates:
-
-- Real-world backend architecture
-- Secure multi-user design
-- Async database handling
-- Vector database integration
-- Local AI inference pipeline
-- Failure-safe processing
-- Production-oriented engineering mindset
-
----
-
 ## 👨‍💻 Author
 
 Developed by **Guilherme Dias Fusari**
